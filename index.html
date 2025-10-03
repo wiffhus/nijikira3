@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>にじきら3：ラッキーカラー＆きらきらコメント</title>
+    <style>
+        /* 虹色きらきらアニメーションの基本設定 */
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            /* 虹色アニメーションのCSS */
+            background: linear-gradient(120deg, #ff0000, #ff8c00, #ffff00, #008000, #0000ff, #4b0082, #8a2be2);
+            background-size: 300% 300%;
+            animation: rainbow_bg 15s ease infinite;
+        }
+
+        /* 虹色アニメーションの定義 */
+        @keyframes rainbow_bg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* コンテンツ（診断部分）のスタイル */
+        .content-box {
+            background: rgba(0, 0, 0, 0.45); /* 少し濃い目の半透明の黒 */
+            padding: 30px 40px;
+            border-radius: 25px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+            max-width: 700px;
+            width: 100%;
+            backdrop-filter: blur(8px); /* 背景をしっかりぼかす */
+        }
+
+        h1 {
+            font-size: 2.8em;
+            text-shadow: 2px 2px 5px black;
+            margin-bottom: 5px;
+        }
+
+        /* ボタン全体のコンテナ */
+        .button-container {
+            margin-top: 25px;
+            display: flex;
+            gap: 20px; /* ボタン間のスペース */
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 共通ボタンのスタイル */
+        .magic-button {
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.3s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+            flex-grow: 1; /* 均等に広がるように */
+            min-width: 250px;
+        }
+
+        .magic-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* ラッキーカラー診断ボタンのスタイル */
+        #diagnoseButton {
+            background-color: #ffd700; /* ゴールド */
+            color: #333;
+        }
+
+        /* 面白コメントボタンのスタイル */
+        #commentButton {
+            background-color: #ff69b4; /* ホットピンク */
+            color: white;
+        }
+
+        /* 結果表示エリアのスタイル */
+        .result-area {
+            margin-top: 30px;
+            min-height: 150px;
+            padding: 20px;
+            border-radius: 18px;
+            transition: all 0.5s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.9); /* 白っぽい背景 */
+        }
+        
+        /* ラッキーカラー診断結果専用のスタイル */
+        #colorResultBox {
+            /* スタイルはresult-areaをベースにJavaScriptで上書き */
+        }
+        
+        /* 面白コメント結果専用のスタイル */
+        #commentResultBox {
+            background-color: #ffebf0; /* 薄いピンクの背景 */
+            color: #333;
+            border: 3px dashed #ff69b4;
+            display: none; /* 初期は非表示 */
+        }
+        
+        #colorName, #commentText {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        #colorMessage, #commentSubtitle {
+            font-size: 1.2em;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="content-box">
+        <h1>にじきら3！超豪華バージョン！</h1>
+        <p>2つのボタンから、今日の運勢と爆笑コメントをゲットしよう！</p>
+
+        <div class="button-container">
+            <button id="diagnoseButton" class="magic-button">ラッキーカラー診断スタート！</button>
+            <button id="commentButton" class="magic-button">きらきらコメントを見る！</button>
+        </div>
+
+        <div id="colorResultBox" class="result-area">
+            <p id="colorName" style="color:#333;">どちらかのボタンを押してね！</p>
+            <p id="colorMessage" style="color:#333;">結果がここにきらきらと表示されます✨</p>
+        </div>
+
+        <div id="commentResultBox" class="result-area">
+            <p id="commentSubtitle">今日のきらきらコメント</p>
+            <p id="commentText"></p>
+        </div>
+    </div>
+
+    <script>
+        // -------------------------
+        // 1. ラッキーカラー診断データ
+        // -------------------------
+        const luckyColors = [
+            { name: "レッド (Red)", hex: "#FF6347", msg: "情熱のレッド！今日こそ新しい挑戦を始める最高のタイミングです。" },
+            { name: "ゴールド (Gold)", hex: "#FFD700", msg: "最高の輝きゴールド！予期せぬ大きなチャンスが舞い込むでしょう。" },
+            { name: "ターコイズ (Turquoise)", hex: "#40E0D0", msg: "ひらめきのターコイズ！直感を信じれば、悩みが解決に向かいます。" },
+            { name: "フォレストグリーン (Forest Green)", hex: "#228B22", msg: "癒やしのグリーン！今日はゆったりと過ごし、エネルギーをチャージしましょう。" },
+            { name: "インディゴ (Indigo)", hex: "#4B0082", msg: "洞察のインディゴ！大切な決断をするのに適した、冷静な一日です。" },
+            { name: "コーラル (Coral)", hex: "#FF7F50", msg: "幸福のコーラル！人との繋がりが深まり、温かい気持ちになれるでしょう。" },
+            { name: "シルバー (Silver)", hex: "#C0C0C0", msg: "浄化のシルバー！心の中を整理し、新しいスタートを切る準備をしましょう。" },
+            { name: "ロイヤルブルー (Royal Blue)", hex: "#4169E1", msg: "信頼のロイヤルブルー！あなたの真面目さが周囲に評価される一日です。" },
+            { name: "イエロー (Yellow)", hex: "#FFFF00", msg: "希望のイエロー！楽しい誘いが多くなり、笑顔が絶えないでしょう。" }
+        ];
+
+        // -------------------------
+        // 2. 面白コメントデータ (35種類)
+        // -------------------------
+        const funnyComments = [
+            "あなたのコーヒーは、実は猫が淹れています。",
+            "宇宙からの電波を受信しました。内容は「プリン食べたい」だそうです。",
+            "今日、あなたの靴下が左右逆なのは、運命のいたずらです。",
+            "もし今、空を見上げたら、雲があなたの顔に見えるかも。",
+            "昨日の夢に、未来のあなた（すごく太っている）が出てきました。",
+            "キーボードの「Shift」キーが、あなたに「頑張れ」と囁いています。",
+            "あなたの頭の上には、実は見えないクラゲが浮遊しています。",
+            "冷蔵庫の奥に、あなたが忘れていた財宝（古いチーズ）があります。",
+            "その集中力があれば、世界を救えます。",
+            "さっき、通りすがりの犬があなたのファッションを褒めていました。",
+            "あなたの笑顔は、電力会社の契約電力を超えています。",
+            "実は、地球はあなたのクシャミで自転しています。",
+            "「そろそろ休憩してね」と、AIが耳元で囁きました。",
+            "今日のおやつは、宇宙人からの贈り物です。",
+            "あなたの秘密を知っているのは、あの壁のシミだけです。",
+            "いま、あなたの後ろにいるのは…誰もいませんでした。残念。",
+            "あなたの部屋にある植物は、夜な夜なダンスをしています。",
+            "過去の偉人も、あなたの面白さに驚いています。",
+            "今日の夕食は、全てを忘れるくらい美味しいはずです。",
+            "もし忍者なら、あなたは「隠れ身の術」が得意です。",
+            "ポケットの中に、未来の鍵（ただのゴミ）が入っています。",
+            "あなたのくしゃみの音は、世界で一番可愛い音です。",
+            "あなたの脳内BGMは、今、なぜか盆踊りです。",
+            "その才能、どうやって隠してたんですか？",
+            "あなたの影が、こっそりあなたの悪口を言っています。",
+            "今日のランチは、時間移動の練習に最適です。",
+            "あなたが瞬きするたびに、遠くの誰かが幸せになっています。",
+            "実は、世界を動かしているのは、あなたのペットです。",
+            "あなたの声は、聞くだけで野菜が育ちます。",
+            "今夜の月は、あなたのために特別に輝いています。",
+            "あなたの人生は、最高のファンタジー小説です。",
+            "次に会う人に、「おめでとう」と言ってみましょう。",
+            "靴ひもを結ぶ速さが、世界記録を更新しました。",
+            "スマホの電源を切ったら、地球の平和が訪れます。",
+            "あなたの髪の毛一本一本に、夢が詰まっています。",
+            // TODO: あと15個ここに追加して、合計50個にしましょう！
+        ];
+
+        // -------------------------
+        // 3. 要素の取得とイベント設定
+        // -------------------------
+        const diagnoseButton = document.getElementById('diagnoseButton');
+        const commentButton = document.getElementById('commentButton');
+        
+        const colorResultBox = document.getElementById('colorResultBox');
+        const commentResultBox = document.getElementById('commentResultBox');
+        
+        const colorName = document.getElementById('colorName');
+        const colorMessage = document.getElementById('colorMessage');
+        const commentText = document.getElementById('commentText');
+
+        // ラッキーカラー診断機能
+        diagnoseButton.addEventListener('click', () => {
+            // 結果表示エリアの切り替え
+            colorResultBox.style.display = 'flex';
+            commentResultBox.style.display = 'none';
+
+            const randomIndex = Math.floor(Math.random() * luckyColors.length);
+            const selectedColor = luckyColors[randomIndex];
+
+            // 結果ボックスのスタイルを変更
+            colorResultBox.style.backgroundColor = selectedColor.hex;
+            // 文字色を自動調整（明るい色は濃く、暗い色は白く）
+            const isLight = (selectedColor.hex === '#FFFF00' || selectedColor.hex === '#FFD700' || selectedColor.hex === '#C0C0C0' || selectedColor.hex === '#40E0D0' || selectedColor.hex === '#FF7F50');
+            const textColor = isLight ? '#333' : 'white';
+            colorName.style.color = textColor;
+            colorMessage.style.color = textColor;
+            
+            // 結果を表示
+            colorName.textContent = `今日のラッキーカラーは【${selectedColor.name}】！`;
+            colorMessage.textContent = selectedColor.msg;
+
+            diagnoseButton.textContent = "もう一度カラー診断する";
+            commentButton.textContent = "きらきらコメントを見る！"; // リセット
+        });
+
+        // 面白コメント機能
+        commentButton.addEventListener('click', () => {
+            // 結果表示エリアの切り替え
+            colorResultBox.style.display = 'none';
+            commentResultBox.style.display = 'flex';
+
+            const randomIndex = Math.floor(Math.random() * funnyComments.length);
+            const selectedComment = funnyComments[randomIndex];
+
+            // 結果を表示
+            commentText.textContent = selectedComment;
+
+            commentButton.textContent = "もう一つ爆笑コメントを見る";
+            diagnoseButton.textContent = "ラッキーカラー診断スタート！"; // リセット
+        });
+        
+    </script>
+
+</body>
+</html>
